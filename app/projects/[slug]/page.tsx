@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { ProjectLightboxImage } from "@/components/portfolio/project-lightbox-image";
+import { getProjectCoverTransitionName } from "@/lib/view-transitions";
 import { Button } from "@/components/ui/button";
 import {
   getPortfolioData,
@@ -176,6 +177,7 @@ function OverviewPanel({
   deliverables,
   heading = "项目概览",
   title = "这次合作里，我重点解决了什么问题？",
+  coverTransitionName,
 }: Readonly<{
   project: Project;
   imageSrc?: string;
@@ -184,6 +186,7 @@ function OverviewPanel({
   deliverables: string[];
   heading?: string;
   title?: string;
+  coverTransitionName?: string;
 }>) {
   return (
     <section className="px-6 pb-4 md:px-12">
@@ -198,6 +201,7 @@ function OverviewPanel({
                   sizes="(max-width: 1024px) 100vw, 960px"
                   src={imageSrc}
                   variant="hero"
+                  viewTransitionName={coverTransitionName}
                 />
               </div>
               <div className="bg-background p-6 md:p-7">
@@ -628,6 +632,7 @@ function StandardProjectPage({
     <ProjectPageShell>
       <ProjectHero project={project} />
       <OverviewPanel
+        coverTransitionName={getProjectCoverTransitionName(project.slug)}
         deliverables={project.detail.deliverables}
         imageAlt={project.title}
         imageSrc={gallery[0]}
@@ -666,6 +671,7 @@ function VersionedProjectPage({
     <ProjectPageShell>
       <ProjectHero project={project} />
       <OverviewPanel
+        coverTransitionName={getProjectCoverTransitionName(project.slug)}
         deliverables={primaryVersion?.deliverables ?? project.detail.deliverables}
         heading="当前主版本"
         imageAlt={primaryVersion?.coverImageAlt ?? project.title}

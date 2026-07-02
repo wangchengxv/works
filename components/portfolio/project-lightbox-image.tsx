@@ -20,6 +20,7 @@ type ProjectLightboxImageProps = {
   galleryImages?: string[];
   initialIndex?: number;
   hideFooter?: boolean;
+  viewTransitionName?: string;
 };
 
 type Orientation = "landscape" | "portrait";
@@ -99,6 +100,7 @@ export function ProjectLightboxImage({
   galleryImages,
   initialIndex = 0,
   hideFooter = false,
+  viewTransitionName,
 }: ProjectLightboxImageProps) {
   const images = galleryImages?.length ? galleryImages : [src];
   const safeInitialIndex = Math.min(initialIndex, images.length - 1);
@@ -149,7 +151,10 @@ export function ProjectLightboxImage({
   };
 
   const media = (
-    <div className={cn("relative overflow-hidden bg-background", frameClassName)}>
+    <div
+      className={cn("relative overflow-hidden bg-background", frameClassName)}
+      style={viewTransitionName ? { viewTransitionName } : undefined}
+    >
       <NextImage
         alt={alt}
         className={cn(

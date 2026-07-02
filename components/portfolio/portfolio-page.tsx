@@ -1,15 +1,8 @@
 "use client";
 
-import {
-  ArrowUpRight,
-  Mail,
-  MoonStar,
-  Phone,
-  SunMedium,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
-import Link from "next/link";
+import { ArrowUpRight, Mail, MoonStar, Phone, SunMedium, Volume2, VolumeX } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Link } from "next-view-transitions";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
@@ -26,6 +19,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 
 import { Reveal } from "@/components/portfolio/reveal";
+import { CommandPalette } from "@/components/portfolio/command-palette";
+import { EmailFillLink } from "@/components/portfolio/email-fill-link";
+import { HeroTitle } from "@/components/portfolio/hero-title";
+import { LoaderScreen } from "@/components/portfolio/loader-screen";
+import { Magnetic } from "@/components/portfolio/magnetic";
+import { NavStatus } from "@/components/portfolio/nav-status";
+import { ProjectGrid } from "@/components/portfolio/project-card";
+import { SkillMarqueeGroup } from "@/components/portfolio/skill-marquee";
+import { SmoothScrollLink } from "@/components/portfolio/smooth-scroll-link";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -37,6 +39,12 @@ import {
 } from "@/lib/portfolio-data";
 import { cn } from "@/lib/utils";
 import { usePortfolioStore } from "@/stores/portfolio-store";
+
+const HeroShader = dynamic(
+  () =>
+    import("@/components/portfolio/hero-shader").then((module) => module.HeroShader),
+  { ssr: false },
+);
 
 const filters: Array<{ label: string; value: ProjectCategory | "all" }> = [
   { label: "全部", value: "all" },
@@ -62,7 +70,16 @@ export function PortfolioPage() {
 
   return (
     <>
-      <LoaderScreen />
+      <LoaderScreen
+        coverImages={
+          data
+            ? data.projects
+                .map((project) => project.coverImage)
+                .filter((item): item is string => Boolean(item))
+                .slice(0, 4)
+            : []
+        }
+      />
       {data ? <PortfolioSurface data={data} /> : null}
     </>
   );
@@ -167,12 +184,12 @@ function PortfolioSurface({ data }: { data: PortfolioData }) {
             "border-b border-border/70 bg-background/85 py-4 backdrop-blur-2xl",
         )}
       >
-        <a
+        <SmoothScrollLink
           className="interactive-focus text-[22px] font-bold tracking-[0.04em] text-foreground"
           href="#hero"
         >
           W<span className="text-primary">CX</span>
-        </a>
+        </SmoothScrollLink>
 
         <div className="hidden items-center gap-8 md:flex">
           {[
@@ -180,17 +197,21 @@ function PortfolioSurface({ data }: { data: PortfolioData }) {
             { label: "关于", href: "#about" },
             { label: "联系", href: "#contact" },
           ].map((link) => (
-            <a
+            <SmoothScrollLink
               key={link.href}
               className="interactive-focus text-xs font-medium tracking-[0.08em] text-muted-foreground transition-[color] hover:text-foreground"
               href={link.href}
             >
               {link.label}
-            </a>
+            </SmoothScrollLink>
           ))}
         </div>
 
-        <ThemeDock />
+        <div className="flex items-center gap-3">
+          <NavStatus />
+          <CommandPalette data={data} />
+          <ThemeDock />
+        </div>
       </nav>
 
       <main id="main-content">
@@ -198,29 +219,14 @@ function PortfolioSurface({ data }: { data: PortfolioData }) {
           className="relative flex min-h-screen scroll-mt-24 flex-col justify-end overflow-hidden px-6 pb-16 pt-24 md:px-12 md:pb-20"
           id="hero"
         >
+          <HeroShader />
           <div className="noise-mask absolute inset-0 opacity-[0.05]" />
           <div className="relative z-10">
             <p className="animate-fade-up text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground [animation-delay:200ms] [animation-fill-mode:both]">
               {data.hero.range}
             </p>
 
-            <h1 className="title-balance mt-8 max-w-[11ch] text-[clamp(72px,12vw,200px)] font-black leading-[0.84] tracking-[-0.045em]">
-              <span className="hero-title-line block animate-slide-up [animation-delay:300ms] [animation-fill-mode:both]">
-                WANG
-              </span>
-              <span className="hero-title-line block animate-slide-up text-primary [animation-delay:450ms] [animation-fill-mode:both]">
-                CHENGXU.
-              </span>
-              <span
-                className="hero-title-line block animate-slide-up text-[0.58em] font-light text-muted-foreground [animation-delay:620ms] [animation-fill-mode:both]"
-                style={{
-                  fontFamily:
-                    "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif",
-                }}
-              >
-                王成旭
-              </span>
-            </h1>
+            <HeroTitle />
 
             <div className="mt-14 flex flex-col gap-9 opacity-0 [animation:fade-up_0.9s_cubic-bezier(0.16,1,0.3,1)_0.95s_forwards] md:flex-row md:items-end md:justify-between">
               <p className="max-w-[29rem] whitespace-pre-line text-sm leading-7 text-muted-foreground md:text-[15px]">
@@ -228,18 +234,22 @@ function PortfolioSurface({ data }: { data: PortfolioData }) {
               </p>
 
               <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-                <Button asChild className="min-w-[10.5rem]" size="lg">
-                  <a href="#works">
-                    查看项目
-                    <ArrowUpRight className="size-4" />
-                  </a>
-                </Button>
-                <Button asChild className="min-w-[10.5rem] bg-background/45 text-foreground/86" size="lg" variant="outline">
-                  <Link href="/ai-course-summary">
-                    AI课程总结
-                    <ArrowUpRight className="size-4" />
-                  </Link>
-                </Button>
+                <Magnetic>
+                  <Button asChild className="min-w-[10.5rem]" size="lg">
+                    <SmoothScrollLink href="#works">
+                      查看项目
+                      <ArrowUpRight className="size-4" />
+                    </SmoothScrollLink>
+                  </Button>
+                </Magnetic>
+                <Magnetic>
+                  <Button asChild className="min-w-[10.5rem] bg-background/45 text-foreground/86" size="lg" variant="outline">
+                    <Link href="/ai-course-summary">
+                      AI课程总结
+                      <ArrowUpRight className="size-4" />
+                    </Link>
+                  </Button>
+                </Magnetic>
               </div>
             </div>
           </div>
@@ -304,58 +314,12 @@ function PortfolioSurface({ data }: { data: PortfolioData }) {
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 border-l border-t border-border/70 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredProjects.map((project, index) => (
-              <Reveal
-                className="border-b border-r border-border/70"
-                delay={index * 50}
-                key={project.slug}
-              >
-                <Link
-                  className="group relative flex h-full flex-col px-5 pb-7 pt-7 text-left transition-[background-color] duration-500 hover:bg-foreground/[0.022] md:px-6"
-                  data-cursor="view"
-                  href={`/projects/${project.slug}`}
-                >
-                  <span className="text-5xl font-black leading-none tracking-[-0.05em] text-foreground/[0.13] transition-[color] duration-500 group-hover:text-primary">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-
-                  <ArrowUpRight className="absolute right-5 top-7 size-4 -translate-x-1 text-foreground/30 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:text-primary group-hover:opacity-100" />
-
-                  <div className="mt-5 aspect-[16/10] overflow-hidden rounded-[10px] border border-border/70 bg-foreground/[0.02]">
-                    <div
-                      className="h-full w-full scale-100 opacity-90 transition-[transform,opacity] duration-700 group-hover:scale-[1.05] group-hover:opacity-100"
-                      style={{
-                        backgroundImage: project.coverImage
-                          ? `url('${project.coverImage}')`
-                          : project.coverGradient,
-                        backgroundPosition: project.coverPosition ?? "center",
-                        backgroundSize: "cover",
-                      }}
-                    />
-                  </div>
-
-                  <h3 className="mt-4 text-base font-bold leading-snug tracking-[-0.01em] text-foreground">
-                    {project.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs font-light leading-relaxed text-muted-foreground">
-                    {project.subtitle} · {project.year}
-                  </p>
-
-                  <div className="mt-3.5 flex flex-wrap gap-1.5">
-                    {project.tags.slice(0, 2).map((tag) => (
-                      <span
-                        className="rounded-full bg-foreground/5 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
-                        key={tag}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
+          <ProjectGrid
+            projects={filteredProjects.map((project, index) => ({
+              ...project,
+              displayIndex: index,
+            }))}
+          />
         </section>
 
         <section className="scroll-mt-24 border-t border-border/70 px-6 py-24 md:px-12" id="about">
@@ -380,23 +344,9 @@ function PortfolioSurface({ data }: { data: PortfolioData }) {
             </div>
 
             <div>
-              {data.about.skillGroups.map((group, index) => (
-                <Reveal className="mb-10 last:mb-0" delay={index * 90} key={group.label}>
-                  <p className="mb-4 text-[11px] tracking-[0.12em] text-muted-foreground">
-                    {group.label}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {group.items.map((item) => (
-                      <span
-                        className="rounded-full border border-border/80 px-4 py-1.5 text-sm font-medium text-foreground/75 transition hover:border-primary hover:text-primary"
-                        key={item}
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </Reveal>
-              ))}
+              <Reveal delay={80}>
+                <SkillMarqueeGroup groups={data.about.skillGroups} />
+              </Reveal>
 
               <Reveal delay={260}>
                 <div className="panel-grid mt-10 grid grid-cols-2 gap-px bg-border/80">
@@ -426,13 +376,7 @@ function PortfolioSurface({ data }: { data: PortfolioData }) {
 
           <div className="mt-16 flex flex-col gap-12 border-b border-border/70 pb-16 md:flex-row md:items-end md:justify-between">
             <Reveal delay={120}>
-              <a
-                className="interactive-focus block text-[clamp(40px,7vw,100px)] font-black leading-none tracking-[-0.05em] transition-[color] hover:text-primary"
-                href={`mailto:${data.hero.email}`}
-              >
-                {data.hero.email.split("@")[0]}
-                <br />@{data.hero.email.split("@")[1]}
-              </a>
+              <EmailFillLink email={data.hero.email} />
             </Reveal>
 
             <Reveal delay={220}>
@@ -448,15 +392,17 @@ function PortfolioSurface({ data }: { data: PortfolioData }) {
                   </a>
                 ))}
 
-                <Button
-                  className="mt-2"
-                  data-cursor="view"
-                  onClick={() => setContactOpen(true)}
-                  variant="outline"
-                >
-                  <Mail className="size-4" />
-                  留言给我
-                </Button>
+                <Magnetic>
+                  <Button
+                    className="mt-2"
+                    data-cursor="view"
+                    onClick={() => setContactOpen(true)}
+                    variant="outline"
+                  >
+                    <Mail className="size-4" />
+                    留言给我
+                  </Button>
+                </Magnetic>
               </div>
             </Reveal>
           </div>
@@ -489,73 +435,6 @@ function PortfolioSurface({ data }: { data: PortfolioData }) {
   );
 }
 
-function LoaderScreen() {
-  const loaderVisible = usePortfolioStore((state) => state.loaderVisible);
-  const dismissLoader = usePortfolioStore((state) => state.dismissLoader);
-  const [progress, setProgress] = useState(0);
-  const [exiting, setExiting] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(media.matches);
-
-    sync();
-    media.addEventListener("change", sync);
-
-    return () => media.removeEventListener("change", sync);
-  }, []);
-
-  useEffect(() => {
-    if (loaderVisible && reducedMotion) {
-      dismissLoader();
-    }
-  }, [dismissLoader, loaderVisible, reducedMotion]);
-
-  useEffect(() => {
-    if (!loaderVisible || reducedMotion) return;
-
-    const timer = window.setInterval(() => {
-      setProgress((value) => {
-        const next = Math.min(100, value + Math.random() * 10 + 6);
-        if (next >= 100) {
-          window.clearInterval(timer);
-          window.setTimeout(() => setExiting(true), 250);
-        }
-        return next;
-      });
-    }, 70);
-
-    return () => window.clearInterval(timer);
-  }, [loaderVisible, reducedMotion]);
-
-  useEffect(() => {
-    if (!exiting) return;
-    const timeout = window.setTimeout(() => dismissLoader(), 850);
-    return () => window.clearTimeout(timeout);
-  }, [dismissLoader, exiting]);
-
-  if (!loaderVisible) return null;
-
-  return (
-    <div
-      className={cn(
-        "fixed inset-0 z-[120] flex flex-col items-center justify-center gap-7 bg-background transition-transform duration-700 ease-[cubic-bezier(0.7,0,1,1)]",
-        exiting && "-translate-y-full",
-      )}
-    >
-      <div className="text-[clamp(90px,16vw,180px)] font-black tracking-[-0.06em] animate-pulse-soft">
-        W<span className="text-primary">CX</span>
-      </div>
-      <div className="h-px w-36 bg-white/10">
-        <div className="h-full bg-primary transition-[width] duration-75" style={{ width: `${progress}%` }} />
-      </div>
-      <p className="text-[10px] tracking-[0.2em] text-muted-foreground">
-        正在加载作品集…
-      </p>
-    </div>
-  );
-}
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (

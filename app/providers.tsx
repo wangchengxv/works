@@ -1,9 +1,33 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReactLenis } from "lenis/react";
 import { ThemeProvider } from "next-themes";
 import { useState } from "react";
 import { Toaster } from "sonner";
+
+import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
+
+function LenisProvider({ children }: { children: React.ReactNode }) {
+  const reducedMotion = useReducedMotion();
+
+  if (reducedMotion) {
+    return <>{children}</>;
+  }
+
+  return (
+    <ReactLenis
+      options={{
+        lerp: 0.085,
+        smoothWheel: true,
+        wheelMultiplier: 0.9,
+      }}
+      root
+    >
+      {children}
+    </ReactLenis>
+  );
+}
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -27,7 +51,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       enableSystem={false}
     >
       <QueryClientProvider client={queryClient}>
-        {children}
+        <LenisProvider>{children}</LenisProvider>
         <Toaster
           position="top-center"
           richColors
@@ -40,4 +64,3 @@ export function Providers({ children }: { children: React.ReactNode }) {
     </ThemeProvider>
   );
 }
-

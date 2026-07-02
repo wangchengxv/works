@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { ViewTransitions } from "next-view-transitions";
 
 import { Providers } from "@/app/providers";
 import { CustomCursor } from "@/components/portfolio/custom-cursor";
+import { HoverPreviewLayer } from "@/components/portfolio/hover-preview";
+import { Spotlight } from "@/components/portfolio/spotlight";
 
 import "./globals.css";
 
@@ -29,17 +32,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
-      <body className="bg-background font-sans text-foreground antialiased">
-        <a
-          className="interactive-focus fixed left-4 top-4 z-[140] -translate-y-20 rounded-full bg-background px-4 py-2 text-sm font-medium text-foreground shadow-glow transition-transform focus-visible:translate-y-0"
-          href="#main-content"
-        >
-          跳到主要内容
-        </a>
-        <Providers>{children}</Providers>
-        <CustomCursor />
-      </body>
-    </html>
+    <ViewTransitions>
+      <html lang="zh-CN" suppressHydrationWarning>
+        <body className="bg-background font-sans text-foreground antialiased">
+          <a
+            className="interactive-focus fixed left-4 top-4 z-[140] -translate-y-20 rounded-full bg-background px-4 py-2 text-sm font-medium text-foreground shadow-glow transition-transform focus-visible:translate-y-0"
+            href="#main-content"
+          >
+            跳到主要内容
+          </a>
+          <Providers>{children}</Providers>
+          <Spotlight />
+          <HoverPreviewLayer />
+          <CustomCursor />
+        </body>
+      </html>
+    </ViewTransitions>
   );
 }
